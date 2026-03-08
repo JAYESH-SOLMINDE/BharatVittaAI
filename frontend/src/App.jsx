@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { AreaChart, Area, BarChart, Bar, ComposedChart,
+import { AreaChart, Area, BarChart, Bar, ComposedChart, Line,
          XAxis, YAxis, CartesianGrid, Tooltip,
          ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
 import { FORECAST, ANOMALIES, MONTHLY, DISTRICTS,
@@ -418,7 +418,7 @@ function ForecastEngine({ t }) {
   const fd = FORECAST.find(f => f.dept === selDept) || FORECAST[0];
   const trend = ["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"].map((m,i) => ({
     month: m,
-    actual:    i < 9  ? Math.round(fd.predicted * (i+1)/12 * (0.85 + Math.random()*0.3)) : null,
+    actual:    i < 9  ? Math.round(fd.predicted * (i+1)/12 * (0.85 + ((i*7+3)%10)*0.03)) : null,
     predicted: i >= 8 ? Math.round(fd.predicted * (i+1)/12) : null,
     target:    Math.round(fd.allocated * (i+1)/12),
   }));
@@ -459,10 +459,11 @@ function ForecastEngine({ t }) {
             <YAxis tick={{fontSize:11}}/>
             <Tooltip contentStyle={{fontSize:12,border:`1px solid ${C.border}`,borderRadius:3}}/>
             <Legend wrapperStyle={{fontSize:11}}/>
-            <BarChart data={trend}>
-              <Bar dataKey="actual" fill={C.skyLt} stroke={C.sky} strokeWidth={1} name={t.actual}/>
-            </BarChart>
-            {/* Using ComposedChart correctly */}
+            <Bar dataKey="actual" fill={C.skyLt} stroke={C.sky} strokeWidth={1} name={t.actual}/>
+            <Line type="monotone" dataKey="target" stroke={C.red} strokeWidth={1.5}
+              strokeDasharray="6 3" dot={false} name={t.beTarget}/>
+            <Line type="monotone" dataKey="predicted" stroke={C.amber} strokeWidth={2}
+              strokeDasharray="5 3" dot={{r:3}} name={t.forecast}/>
           </ComposedChart>
         </ResponsiveContainer>
       </Panel>
